@@ -18,7 +18,7 @@ class MiningConfig {
 
 	@Expose
 	@JvmField
-	@ConfigOption(name = "Mining Effects", desc = "Show the remaining time of Cold Resistance IV and Filet O' Fortune while mining.")
+	@ConfigOption(name = "Mining Effects", desc = "Show the remaining time of Cold Resistance IV, Filet O' Fortune, the Pristine Potato and the Fiesta Flask while mining.")
 	@Accordion
 	var miningEffects = MiningEffectsConfig()
 
