@@ -22,6 +22,13 @@ enum class MiningEffect(
 		isPotion = false,
 		itemName = "Filet O' Fortune",
 	),
+	PRISTINE_POTATO(
+		tabName = "Chilled Pristine Potato I",
+		displayName = "Pristine Potato",
+		defaultDurationSeconds = 60 * 60,
+		isPotion = false,
+		itemName = "Chilled Pristine Potato",
+	),
 	FIESTA_FLASK(
 		tabName = "Fiesta Flask",
 		displayName = "Fiesta Flask",

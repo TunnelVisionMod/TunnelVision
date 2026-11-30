@@ -100,4 +100,13 @@ class EffectParserTest {
 	fun `potion lore of other potion`() {
 		assertNull(EffectParser.parsePotionLore(listOf("Speed VIII (43:00)", "Grants +40 Speed.")))
 	}
+
+	@Test
+	fun `pristine potato is read with or without its level`() {
+		val expected = listOf(TabEffect(MiningEffect.PRISTINE_POTATO, 41 * 60 + 7, 1))
+		assertEquals(expected, EffectParser.parseTab(listOf("Chilled Pristine Potato I 41m 7s")))
+		assertEquals(expected, EffectParser.parseTab(listOf("Chilled Pristine Potato: 41m 7s")))
+		assertEquals(expected.single(), EffectParser.parseMenuItem("Chilled Pristine Potato", listOf("Remaining: 41:07")))
+		assertEquals(emptyList<TabEffect>(), EffectParser.parseTab(listOf("Chilled Pristine Potato II 41m 7s")))
+	}
 }
