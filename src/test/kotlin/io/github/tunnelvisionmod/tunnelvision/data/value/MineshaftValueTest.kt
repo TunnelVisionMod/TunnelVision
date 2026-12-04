@@ -1,5 +1,6 @@
 package io.github.tunnelvisionmod.tunnelvision.data.value
 
+import com.google.gson.JsonParser
 import io.github.tunnelvisionmod.tunnelvision.core.config.BazaarPriceType
 import io.github.tunnelvisionmod.tunnelvision.core.config.LootMode
 import io.github.tunnelvisionmod.tunnelvision.data.crystals.CrystalType
@@ -8,6 +9,7 @@ import io.github.tunnelvisionmod.tunnelvision.data.mineshaft.LootRule
 import io.github.tunnelvisionmod.tunnelvision.data.mineshaft.MineshaftType
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -128,8 +130,14 @@ class MineshaftValueTest {
 	@Test
 	fun `outside leg matches the cross-checked expectation`() {
 		val leg = MineshaftSpawn.outsideLeg()
-		assertEquals(57.783, leg.seconds, 0.01)
-		assertEquals(101.188, leg.jadeBlocks, 0.01)
+		assertEquals(56.623, leg.seconds, 0.01)
+		assertEquals(110.433, leg.jadeBlocks, 0.01)
+	}
+
+	@Test
+	fun `the rated leg takes the measured spawn time and the modelled jade`() {
+		assertEquals(MineshaftSpawn.SPAWN_SECONDS + MineshaftSpawn.ENTER_SECONDS, MineshaftSpawn.maxed.seconds)
+		assertEquals(MineshaftSpawn.outsideLeg().jadeBlocks, MineshaftSpawn.maxed.jadeBlocks)
 	}
 
 	@Test
@@ -274,9 +282,72 @@ class MineshaftValueTest {
 	}
 
 	@Test
-	fun `corpse counts cover one to four and sum to one`() {
+	fun `corpse counts cover two to four and sum to one`() {
 		assertEquals(1.0, MineshaftValue.corpseCountChances.values.sum(), 1e-9)
-		assertEquals(setOf(1, 2, 3, 4), MineshaftValue.corpseCountChances.keys)
+		assertEquals(setOf(2, 3, 4), MineshaftValue.corpseCountChances.keys)
+	}
+
+	@Test
+	fun `route sizes match the bundled route files`() {
+		for ((name, size) in ShaftRoutes.sizes) {
+			val json = javaClass.getResource("/assets/tunnelvision/routes/$name.json")?.readText()
+			assertNotNull(json, name)
+			val waypoints = JsonParser.parseString(json).asJsonObject.getAsJsonArray("waypoints")
+			val blocks = waypoints.sumOf { it.asJsonObject.getAsJsonArray("blocks").size() }
+			assertEquals(RouteSize(blocks, waypoints.size()), size, name)
+		}
+	}
+
+	@Test
+	fun `every gemstone layout has a route size`() {
+		for (gem in GemstoneShaft.entries) {
+			for (layout in gem.layouts) assertNotNull(ShaftRoutes.of(layout), layout.code)
+		}
+		assertEquals(ShaftRoutes.sizes["CRYSTAL"], ShaftRoutes.of(MineshaftType.RUBY_CRYSTAL))
+		assertEquals(ShaftRoutes.sizes["TOPA_1"], ShaftRoutes.of(MineshaftType.TOPAZ_2))
+	}
+
+	@Test
+	fun `a shaft ends when its route runs out`() {
+		val short = RouteSize(blocks = 500, veins = 20)
+		val seconds = MineshaftValue.shaftSeconds(GemstoneGroup.SOFT, short, freezeSeconds = SHAFT)
+		assertTrue(seconds < SHAFT, "expected the route to run out before $SHAFT s, got $seconds")
+		val mined = (seconds - MineshaftValue.SKIP_SECONDS) *
+			GemstoneIncome.routeBlocksPerSecond(GemstoneGroup.SOFT, MiningProfile.inside, short.blocksPerVein)
+		assertEquals(500.0, mined, 1e-6)
+	}
+
+	@Test
+	fun `a long route lasts until you freeze`() {
+		val long = RouteSize(blocks = 100_000, veins = 4000)
+		assertEquals(SHAFT, MineshaftValue.shaftSeconds(GemstoneGroup.HARD, long, freezeSeconds = SHAFT), 1e-9)
+	}
+
+	@Test
+	fun `mining speed boost and walking both count`() {
+		val stats = MiningProfile.inside
+		val swinging = GemstoneIncome.blocksPerSecond(GemstoneGroup.HARD, stats)
+		val walking = GemstoneIncome.blocksPerSecond(GemstoneGroup.HARD, stats.copy(boostShare = 0.0), blocksPerVein = 27.0)
+		val boosted = GemstoneIncome.blocksPerSecond(GemstoneGroup.HARD, stats, blocksPerVein = 27.0)
+		assertTrue(walking < swinging, "walking $walking should be slower than pure swinging $swinging")
+		assertTrue(boosted > walking, "boost $boosted should beat no boost $walking")
+	}
+
+	@Test
+	fun `fine npc prices are a flawless npc price split eighty ways`() {
+		assertEquals(3_072_000.0 / 80, GemstoneGroup.HARD.fineNpcPrice)
+		assertEquals(2_560_000.0 / 80, GemstoneGroup.TOPAZ.fineNpcPrice)
+		assertEquals(2_048_000.0 / 80, GemstoneGroup.SOFT.fineNpcPrice)
+		assertEquals(1_536_000.0 / 80, GemstoneGroup.RUBY.fineNpcPrice)
+	}
+
+	@Test
+	fun `gem speed lands on the maxed tick counts`() {
+		val speed = MiningProfile.inside.miningSpeed
+		assertEquals(7, GemstoneGroup.RUBY.ticksPerBlock(speed))
+		assertEquals(8, GemstoneGroup.SOFT.ticksPerBlock(speed))
+		assertEquals(10, GemstoneGroup.TOPAZ.ticksPerBlock(speed))
+		assertEquals(11, GemstoneGroup.HARD.ticksPerBlock(speed))
 	}
 
 	/**
@@ -324,7 +395,6 @@ class MineshaftValueTest {
 				priceType = BazaarPriceType.SELL_OFFER,
 				mode = LootMode.LAPIS_ONLY,
 				crystalsFull = false,
-				crystalHuntingShare = 0.25,
 				lockedCrystals = emptySet(),
 				coldResistance = 138.0,
 				loopColdResistance = 128.0,
@@ -341,7 +411,6 @@ class MineshaftValueTest {
 				priceType = BazaarPriceType.SELL_OFFER,
 				mode = LootMode.LAPIS_ONLY,
 				crystalsFull = false,
-				crystalHuntingShare = 0.25,
 				lockedCrystals = emptySet(),
 				coldResistance = 138.0,
 				loopColdResistance = 128.0,

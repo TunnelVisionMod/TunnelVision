@@ -1,9 +1,13 @@
 package io.github.tunnelvisionmod.tunnelvision.features.forge.crystals
 
 import io.github.tunnelvisionmod.tunnelvision.data.crystals.CrystalType
+import io.github.tunnelvisionmod.tunnelvision.data.crystals.CrystalValue
 
 /** One carried crystal, with what forging it is worth and whether it should go in now. */
-data class ForgePick(val crystal: CrystalType, val value: Double?, val forgeNow: Boolean)
+data class ForgePick(val crystal: CrystalType, val value: Double?, val forgeNow: Boolean) {
+	/** An unknown price is not held against a crystal. */
+	val worthForging: Boolean get() = value == null || value >= CrystalValue.WORTH_FORGING
+}
 
 /**
  * Which crystals to put in the forge when you carry more than you have slots for.
@@ -20,7 +24,8 @@ object ForgePriority {
 	/**
 	 * [carried] ranked by what forging each is worth, most valuable first, with the first
 	 * [openSlots] marked to forge now. Crystals with no known price sort last and are never picked -
-	 * guessing with a missing price would be worse than saying nothing.
+	 * guessing with a missing price would be worse than saying nothing. A crystal under
+	 * [CrystalValue.WORTH_FORGING] never takes a slot.
 	 */
 	fun rank(carried: Collection<CrystalType>, openSlots: Int, value: (CrystalType) -> Double?): List<ForgePick> {
 		val ranked = carried.distinct()
@@ -28,7 +33,7 @@ object ForgePriority {
 			.sortedWith(compareByDescending(nullsFirst()) { (_, worth) -> worth })
 		var left = openSlots.coerceAtLeast(0)
 		return ranked.map { (crystal, worth) ->
-			val pick = worth != null && left > 0
+			val pick = worth != null && worth >= CrystalValue.WORTH_FORGING && left > 0
 			if (pick) left--
 			ForgePick(crystal, worth, pick)
 		}

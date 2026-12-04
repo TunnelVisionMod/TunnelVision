@@ -67,6 +67,15 @@ class ForgePriorityTest {
 	}
 
 	@Test
+	fun `a crystal under a million never takes a slot`() {
+		val cheap = mapOf(CrystalType.ONYX to 4_500_000.0, CrystalType.CITRINE to 430_000.0)
+		val ranked = ForgePriority.rank(cheap.keys, openSlots = 7) { cheap[it] }
+		assertEquals(listOf(CrystalType.ONYX), ranked.filter { it.forgeNow }.map { it.crystal })
+		assertFalse(ranked.single { it.crystal == CrystalType.CITRINE }.worthForging)
+		assertTrue(ForgePick(CrystalType.RUBY, null, forgeNow = false).worthForging)
+	}
+
+	@Test
 	fun `carrying nothing gives nothing to forge`() {
 		assertEquals(emptyList<CrystalType>(), ForgePriority.toForge(emptySet(), openSlots = 7, value = ::value))
 	}
