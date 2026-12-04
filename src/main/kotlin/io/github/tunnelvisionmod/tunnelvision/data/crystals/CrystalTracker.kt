@@ -21,11 +21,11 @@ class CrystalTracker {
 	val hasCorpseCrystals: Boolean get() = held.containsAll(CrystalType.CORPSE_DROPS)
 
 	/**
-	 * True once every corpse crystal still missing is one nobody would forge - worth nothing or less at
-	 * [worth]. A crystal whose price is unknown still counts as wanted.
+	 * True once every corpse crystal still missing is one not worth forging - under
+	 * [CrystalValue.WORTH_FORGING] at [worth]. A crystal whose price is unknown still counts as wanted.
 	 */
 	fun hasCorpseCrystalsWorthHaving(worth: (CrystalType) -> Double?): Boolean =
-		CrystalType.CORPSE_DROPS.all { it in held || worth(it)?.let { coins -> coins <= 0 } == true }
+		CrystalType.CORPSE_DROPS.all { it in held || worth(it)?.let { coins -> coins < CrystalValue.WORTH_FORGING } == true }
 
 	/** Applies what a source says about the crystals it mentions, in either direction. */
 	fun apply(states: Map<CrystalType, Boolean>) {

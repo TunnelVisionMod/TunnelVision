@@ -138,9 +138,14 @@ object CrystalNotifications : Feature {
 
 	/**
 	 * A crystal line, with what forging it is worth and a mark on the ones to forge now. The forge
-	 * slot is the scarce resource, so the most valuable crystals go in first.
+	 * slot is the scarce resource, so the most valuable crystals go in first. One not worth forging
+	 * shrinks to a dim `hold`: carrying it keeps it out of the corpse loot, which is all it is good for.
 	 */
 	private fun forgeLine(pick: ForgePick, input: ForgeInput?): Pair<Component, IntRange?> {
+		if (!pick.worthForging) {
+			val dim = Component.literal(pick.crystal.displayName).withStyle(ChatFormatting.DARK_GRAY)
+			return dim.append(separator()).append(Component.literal("hold").withStyle(ChatFormatting.DARK_GRAY)) to null
+		}
 		val line = crystalName(pick.crystal)
 		pick.value?.let { line.append(separator()).append(Component.literal(formatCoins(it)).withStyle(ChatFormatting.GOLD)) }
 		var gems: IntRange? = null
@@ -204,7 +209,7 @@ object CrystalNotifications : Feature {
 			Component.literal("Crystals (3/" + CrystalType.entries.size + ")").withStyle(ChatFormatting.AQUA),
 			forgeLine(ForgePick(CrystalType.JASPER, 3_700_000.0, forgeNow = true), ForgeInput.FINE).first,
 			crystalName(CrystalType.RUBY),
-			crystalName(CrystalType.ONYX),
+			forgeLine(ForgePick(CrystalType.CITRINE, 430_000.0, forgeNow = false), null).first,
 		)
 	}
 }

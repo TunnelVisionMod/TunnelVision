@@ -23,6 +23,9 @@ object CrystalValue {
 	const val FINE_PER_FLAWLESS = 80
 	const val FLAWLESS_PER_PERFECT = 5
 
+	/** Below this a crystal is not worth hunting or a forge slot: about 28 key corpses drop one. */
+	const val WORTH_FORGING = 1_000_000.0
+
 	/** Coins forging [crystal] is worth, or null while a price it needs is missing. */
 	fun of(crystal: CrystalType): Double? = worthOf(crystal)?.value
 

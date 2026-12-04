@@ -23,8 +23,15 @@ object MineshaftSpawn {
 	/** [seconds] includes entering the portal; [jadeBlocks] counts swings, Spread extras aside. */
 	data class Leg(val seconds: Double, val jadeBlocks: Double)
 
-	/** The leg for the stat profile we always rate against, which never changes. */
-	val maxed: Leg by lazy { outsideLeg() }
+	/**
+	 * Seconds from the first block after a shaft to the next portal for an efficient player
+	 * (forenick's mineshaft sheet, Pickobulus on Glacite). The modelled walk only sets how much
+	 * Jade a spawn yields - the roll counts blocks mined, not seconds.
+	 */
+	const val SPAWN_SECONDS = 58.0
+
+	/** The leg we rate against: the measured time, with the Jade the modelled walk mines in it. */
+	val maxed: Leg by lazy { Leg(SPAWN_SECONDS + ENTER_SECONDS, outsideLeg().jadeBlocks) }
 
 	/**
 	 * Walks the rotation block by block and accumulates the expected spawn time. The weight is
