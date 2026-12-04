@@ -7,14 +7,14 @@ import org.junit.jupiter.api.Test
 class CrystalValueTest {
 	@Test
 	fun `buys Fine when 80 of them cost less than a Flawless`() {
-		val worth = CrystalValue.worth(perfect = 20_000_000.0, fineBuyOrder = 30_000.0, flawlessInstaBuy = 2_500_000.0)
+		val worth = CrystalValue.worth(perfect = 20_000_000.0, fineSellOffer = 30_000.0, flawlessInstaBuy = 2_500_000.0)
 		assertEquals(ForgeInput.FINE, worth?.input)
 		assertEquals(20_000_000.0 - 400 * 30_000.0, worth?.value)
 	}
 
 	@Test
 	fun `buys Flawless when insta-buying them is cheaper than 80 Fine`() {
-		val worth = CrystalValue.worth(perfect = 20_000_000.0, fineBuyOrder = 30_000.0, flawlessInstaBuy = 2_200_000.0)
+		val worth = CrystalValue.worth(perfect = 20_000_000.0, fineSellOffer = 30_000.0, flawlessInstaBuy = 2_200_000.0)
 		assertEquals(ForgeInput.FLAWLESS, worth?.input)
 		assertEquals(20_000_000.0 - 5 * 2_200_000.0, worth?.value)
 	}
