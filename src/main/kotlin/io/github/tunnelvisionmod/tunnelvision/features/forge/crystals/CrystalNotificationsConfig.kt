@@ -42,7 +42,7 @@ class CrystalNotificationsConfig {
 	@JvmField
 	@ConfigOption(
 		name = "Forge Gems",
-		desc = "Next to each crystal in the widget, show the cheaper gems to forge its Perfect with: 400x Fine on a buy order or 5x Flawless insta-bought. §bRequires §eForge Priority§b.",
+		desc = "Next to each crystal in the widget, show the cheaper gems to forge its Perfect with: 400x Fine (valued at their sell offer) or 5x Flawless insta-bought. §bRequires §eForge Priority§b.",
 	)
 	@ConfigEditorBoolean
 	var forgeGems = true

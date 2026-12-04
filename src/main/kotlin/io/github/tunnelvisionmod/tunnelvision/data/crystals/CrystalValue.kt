@@ -3,7 +3,7 @@ package io.github.tunnelvisionmod.tunnelvision.data.crystals
 import io.github.tunnelvisionmod.tunnelvision.data.bazaar.Bazaar
 import net.minecraft.ChatFormatting
 
-/** The gems a Perfect is forged from: 400 Fine on a buy order, or 5 Flawless insta-bought. */
+/** The gems a Perfect is forged from: 400 Fine of your own, or 5 Flawless insta-bought. */
 enum class ForgeInput(val displayName: String, val amount: Int, val color: ChatFormatting) {
 	FINE("Fine", 400, ChatFormatting.BLUE),
 	FLAWLESS("Flawless", 5, ChatFormatting.DARK_PURPLE),
@@ -17,7 +17,8 @@ data class CrystalWorth(val value: Double, val input: ForgeInput)
  *
  * A crystal has no sale price of its own - it is untradeable and exists only to forge a Perfect. So
  * it is worth the Perfect it unlocks less the 5 Flawless that Perfect would otherwise cost, taking
- * the cheaper of buy ordering 400 Fine (80 per Flawless) or insta-buying the 5 Flawless.
+ * the cheaper of 400 Fine (80 per Flawless) or insta-buying the 5 Flawless. Fine are priced at
+ * their sell offer, since gems you mined would otherwise go out as one.
  */
 object CrystalValue {
 	const val FINE_PER_FLAWLESS = 80
@@ -33,14 +34,14 @@ object CrystalValue {
 		val gem = crystal.displayName.uppercase()
 		return worth(
 			perfect = Bazaar.price("PERFECT_${gem}_GEM")?.sellOffer,
-			fineBuyOrder = Bazaar.livePrice("FINE_${gem}_GEM")?.instantSell,
+			fineSellOffer = Bazaar.livePrice("FINE_${gem}_GEM")?.sellOffer,
 			flawlessInstaBuy = Bazaar.livePrice("FLAWLESS_${gem}_GEM")?.sellOffer,
 		)
 	}
 
-	fun worth(perfect: Double?, fineBuyOrder: Double?, flawlessInstaBuy: Double?): CrystalWorth? {
+	fun worth(perfect: Double?, fineSellOffer: Double?, flawlessInstaBuy: Double?): CrystalWorth? {
 		if (perfect == null) return null
-		val viaFine = fineBuyOrder?.times(FINE_PER_FLAWLESS)
+		val viaFine = fineSellOffer?.times(FINE_PER_FLAWLESS)
 		val input = when {
 			viaFine == null && flawlessInstaBuy == null -> return null
 			flawlessInstaBuy == null -> ForgeInput.FINE
